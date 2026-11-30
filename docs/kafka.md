@@ -82,3 +82,38 @@ replicas.
 Kubernetes automatically recreated broker 1, and it rejoined the ISR
 after catching up. The producer pod remained Running with zero restarts,
 and no manual producer restart was needed.
+
+## 5. Self-run Kafka vs managed Kafka
+
+For Greenleaf Foods, Kafka receives shipment tracking events and makes
+them available to the operations dashboard. There are two main options:
+operate Kafka ourselves or use a managed Kafka service.
+
+| Option | Cost | Operational effort | Control |
+|---|---|---|---|
+| Self-run Kafka with Strimzi on GKE | Pay for GKE nodes, persistent disks, networking and engineering time. Infrastructure costs can be controlled by scaling resources. | High. We manage brokers, storage, upgrades, monitoring, security, scaling and recovery. | High. We control the Kubernetes cluster, Kafka configuration, storage and deployment. |
+| Google Cloud Managed Service for Apache Kafka | Managed service charges plus related cloud resources. | Lower. Google manages much of the Kafka infrastructure, while we manage topics, clients and application integration. | Less infrastructure-level control, but it integrates with Google Cloud services. |
+| Confluent Cloud | Usage-based managed service costs, depending on capacity and features. | Low infrastructure effort. Confluent operates the Kafka platform; we focus on producers, consumers and data pipelines. | Less control over the underlying infrastructure, with managed platform features and integrations. |
+| Amazon MSK | AWS charges for broker instances, storage, data transfer and related resources. | Lower than operating Kafka ourselves, but we still manage cluster configuration, clients and application integration. | Managed infrastructure with configuration choices, but less low-level control than self-hosting. |
+
+### Decision for Greenleaf Foods
+
+Self-running Kafka with Strimzi is useful for this coursework because it
+gives us hands-on experience with brokers, replicas, partitions, failures
+and recovery. It also gives us direct control over the infrastructure.
+
+The disadvantage is the operational responsibility. Our team must monitor
+the cluster, handle upgrades, recover failed brokers and manage capacity.
+
+A managed service reduces this operational workload and can make a
+production platform easier to operate. However, its service and usage
+charges must be checked against the project budget before choosing it.
+
+For a small pilot with a strict monthly budget, self-running Kafka may be
+more affordable in infrastructure terms, but engineering and maintenance
+time must also be considered. For a production environment where
+reliability and reduced operational effort are priorities, a managed
+service may be worth evaluating.
+
+The final choice should balance total cost, operational skills,
+reliability requirements and the time needed to maintain the platform.
