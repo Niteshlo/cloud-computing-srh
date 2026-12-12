@@ -15,7 +15,7 @@ Greenleaf imports and exports packaged food with limited shelf life. Warehouse t
 The platform has three targets:
 - **Freshness:** Shipment updates must be available within 60 seconds.
 - **Reliability:** At least 65% of shipments must arrive no more than 24 hours after their planned arrival on every lane.
-- **Budget:** Maximum $30 per month.
+- **Budget:** Maximum $100 per month.
 
 The October 2026 BigQuery analysis joined bookings and schedules and measured 114 shipments across four ocean lanes.
 
@@ -43,7 +43,7 @@ The proposed live path uses Pub/Sub, Dataflow and BigQuery. The batch path uses 
 
 ## Consequences
 
-- **Cost:** The budget is $30 per month. Actual costs for Pub/Sub, Dataflow, Cloud Storage and BigQuery must be checked using the Google Cloud pricing calculator. The design must be simplified or adjusted if the estimate exceeds the budget. No claim of budget compliance is made until this check is completed.
+- **Cost:** The budget is $100 per month. Actual costs for Pub/Sub, Dataflow, Cloud Storage and BigQuery must be checked using the Google Cloud pricing calculator. The design must be simplified or adjusted if the estimate exceeds the budget. No claim of budget compliance is made until this check is completed.
 - **Freshness:** The live path is designed to make shipment updates available within 60 seconds. End-to-end latency must be tested. The batch path is scheduled and does not guarantee 60-second freshness.
 - **Complexity:** Two processing paths must be built and monitored. Event-time processing, late events, duplicate events and failed notifications need attention.
 - **What gets harder:** Some business logic and monitoring may be duplicated across the live and batch paths. Changes must be kept consistent. The system can detect and communicate delays, but cannot guarantee vessel arrival performance.

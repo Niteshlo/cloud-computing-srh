@@ -307,7 +307,7 @@ The individual project uses the following customer requirements:
 | Freshness target | 60 seconds |
 | On-time delivery target | At least 65% on every trade lane |
 | On-time definition | Actual arrival no more than 24 hours after scheduled arrival |
-| Monthly budget | $30 |
+| Monthly budget | $100 |
 
 The 60-second freshness requirement means that shipment information should become available to the operations team within 60 seconds of the relevant tracking event being received.
 
@@ -464,7 +464,7 @@ This decision is documented in:
 
 ## 11.9 Cost and Operational Considerations
 
-Greenleaf Foods has a monthly budget of $30.
+Greenleaf Foods has a monthly budget of $100.
 
 The proposed architecture therefore needs careful cost management.
 
@@ -477,7 +477,10 @@ Important considerations include:
 - Monitor Cloud Storage usage.
 - Review the costs of managed services before deployment.
 
-The architecture is a proposed design. Its actual monthly cost must be validated against the $30 budget before production deployment.
+The architecture is a proposed design. Its actual monthly cost must be validated against the $100 budget before production deployment.
+
+The course reference architecture includes technologies such as Kafka, GKE, Dataproc/Spark and Databricks, which were explored during the workshops. They are not all part of the proposed Greenleaf production baseline and should not be treated as continuously running production services unless a specific deployment decision requires them.
+
 
 ## 11.10 Individual Project Deliverables
 
@@ -549,6 +552,8 @@ This is the platform everyone starts from in session 3. It's a Lambda architectu
 The boxes marked "built" are the ones you have after sessions 1 and 2. The others come session by session, as labelled. Session 10 makes the whole platform production-ready.
 
 Your own design can change this, as long as you can justify the change for your shipper.
+
+This diagram represents the general Freight Data Platform reference architecture used throughout the course. Individual implementations may adapt the architecture and select technologies according to their specific business requirements.
 
 ## Copy and adapt
 

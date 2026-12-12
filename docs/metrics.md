@@ -76,3 +76,90 @@ KST = Kestrel Maritime, NWL = Northwind Lines, ORS = Orion Sea Freight.
 - The other carriers (BLC, KST) are mixed or small samples.
 - Samples are small (3 to 9 shipments per carrier per lane), so these are indications, not proof.
 - Implication for the design: Greenleaf's lateness comes from specific sailings running late, and its warehouse teams must re-plan the moment a vessel slips. This supports detecting delays quickly (the 60-second freshness target) rather than only reporting them in a daily batch.
+
+## Operational metrics and measurement
+
+The project covers ocean shipments for Greenleaf Foods (SHP04) on the
+four trade lanes listed above. The monthly budget is $100.
+
+### 1. Live data freshness
+
+**Target:** Shipment updates should become available in BigQuery within
+60 seconds of being received by the platform.
+
+Measure freshness latency as:
+
+`freshness_latency_seconds = bigquery_available_timestamp - platform_received_timestamp`
+
+Where:
+
+- `platform_received_timestamp` is the timestamp when the platform
+  receives the event.
+- `bigquery_available_timestamp` is the timestamp when the processed
+  event becomes available for querying in BigQuery.
+
+Monitor the end-to-end latency continuously. Report the percentage
+of valid events available within 60 seconds, along with average and
+high-percentile latency (for example, p95).
+
+The target is 60 seconds. Actual compliance must be established
+through measurement under realistic workloads; it must not be assumed
+from the architecture design alone.
+
+Late-arriving source events should be distinguished from slow platform
+processing. Record event time separately from platform receipt time.
+Duplicate and invalid events should be handled consistently so that
+they do not distort freshness reporting.
+
+### 2. Ocean shipment on-time reliability
+
+**Target:** At least 65% of shipments must be on time on each trade lane.
+
+A shipment is on time when:
+
+`actual_arrival_time <= scheduled_arrival_time + 24 hours`
+
+Calculate lane reliability as:
+
+`on_time_percentage = on_time_shipments / eligible_arrived_shipments * 100`
+
+Calculate this separately for:
+
+- GBFXT → CNSHA
+- CNSHA → NLRTM
+- NLRTM → USHOU
+- CNYTN → USLAX
+
+Use eligible shipments with both scheduled and actual arrival
+information. Do not treat shipments that have not yet arrived as
+on-time or late; report them separately as pending.
+
+### 3. Historical baseline versus target
+
+The October 2026 analysis of 114 shipments is the historical baseline.
+It is not a measurement of current platform performance or a guarantee
+of future carrier performance.
+
+The 65% reliability target applies independently to every lane.
+An overall average across all lanes must not hide a lane that misses
+the target.
+
+The historical sample sizes are relatively small. Carrier and lane
+comparisons should therefore be treated as indicators for further
+investigation, not definitive proof that a carrier will perform the
+same way on future sailings.
+
+### 4. Operational use of the metrics
+
+- Use live freshness monitoring to identify delays in event ingestion
+  and processing.
+- Use lane-level reliability reporting to identify routes below 65%.
+- Use shipment delay information to help warehouse teams adjust
+  receiving plans and capacity.
+- Review carrier performance by lane rather than relying only on
+  overall carrier averages.
+- Monitor processing costs against the approved $100 monthly budget.
+
+The platform provides timely information and decision support. It
+does not directly control vessel schedules or guarantee that the
+65% reliability target will be achieved.
