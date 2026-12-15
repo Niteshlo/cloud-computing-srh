@@ -45,9 +45,11 @@ These changes improved data quality and operational visibility. They do not, by 
 
 ### Freshness
 
-Greenleaf's freshness target is 60 seconds. In the implemented course pipeline, Dataflow reads Greenleaf's ocean events from Kafka and writes processed events for BigQuery reporting. The one-minute Cloud Monitoring alert I configured watches the separate `air-events-dataflow` Pub/Sub subscription. It is useful for the platform's air-event path, but it does not monitor Greenleaf's Kafka ocean-event input.
+Greenleaf's target is for shipment events to become available in BigQuery within 60 seconds. The implemented Dataflow pipeline reads Greenleaf ocean events from Kafka and writes processed events for BigQuery reporting. The configured Cloud Monitoring alert watches the separate `air-events-dataflow` Pub/Sub subscription; it does not monitor Greenleaf's Kafka ocean-event path.
 
-The 60-second target has therefore not yet been demonstrated by that alert. Greenleaf needs monitoring of Kafka consumer lag and end-to-end ocean-event freshness. I would measure event-to-BigQuery age using the BigQuery availability timestamp minus the source event timestamp, and separately measure processing latency using the BigQuery availability timestamp minus the platform-received timestamp. Both should be monitored so that delayed source events can be distinguished from slow platform processing.
+During a live investigation on 15 December 2026, 174 SHP04 ocean events were observed in the preceding 10 minutes. The latest event was approximately 9 seconds old, but the P95 event age was approximately 560 seconds. A Kafka consumer-lag snapshot showed 4 messages across the three partitions. These observations confirm that events were flowing, but do not demonstrate that the 60-second target was met. Event age is also not the same as end-to-end processing latency.
+
+A production implementation should record source event time, platform receive time and BigQuery availability time. It should measure event-to-BigQuery age and processing latency separately, and alert on Kafka consumer lag and freshness for the ocean path.
 
 ### Reliability
 
@@ -66,8 +68,18 @@ The platform can help Greenleaf identify delays earlier and analyse carrier perf
 
 ### Budget
 
-The monthly budget is $100. The billing report for 16 November to 15 December 2026 showed €67.88 in usage cost before savings and a subtotal of €21.80 after savings, before credits. This is historical workshop spend, not a forecast of the production platform's monthly cost.
+The monthly platform budget is $100. The billing report for 16 November to 15 December 2026 showed €69.67 in gross usage, €47.80 in savings and a net subtotal of €21.87 before additional credits. This is historical workshop spend, not a forecast of the cost of continuously operating the production platform.
 
-The always-on Kafka/GKE course-infrastructure scenario is estimated at $249.15 per month. It assumes one continuously running `e2-standard-4` GKE node, 30 GB of GKE boot disk and Kafka persistent disks, and one continuously running `e2-standard-2` Dataflow worker using its default 400 GB disk. This scenario is $149.15 above the $100 budget, before additional variable costs such as Pub/Sub, BigQuery, storage, networking and monitoring. It is not a final forecast for a redesigned Pub/Sub-based production architecture.
+The always-on Kafka/GKE course-infrastructure scenario is estimated at $249.15 per month (approximately €232.13 using the exchange-rate assumption documented in `docs/cost-estimate.md`). This is $149.15 above Greenleaf's $100 monthly budget, before additional variable costs. It assumes a continuously running GKE node, persistent disks and a continuously running Dataflow worker. It is an illustrative planning scenario, not a current pricing quote or a forecast for the redesigned architecture.
 
-This always-on course-infrastructure scenario therefore does not meet the budget target. The first cost-saving investigation would be whether the continuously running Dataflow worker and the GKE/Kafka resources are necessary for the production design. Reducing or removing them could lower costs, but may affect event-processing freshness, replay capability or durability. Any change must be tested against Greenleaf's 60-second freshness requirement.
+The course infrastructure therefore exceeds Greenleaf's $100 monthly budget by approximately $149.15 if left running continuously. The separate €100 GCP billing budget is a cloud-account monitoring control, not the shipper's target. GKE worker nodes, Dataflow jobs and Dataproc clusters were stopped or scaled to zero after testing. A production design must validate its actual costs under realistic traffic and retain budget alerts before deployment.
+
+## 5. The redesign
+
+For a production redesign, I would first evaluate replacing the self-managed Kafka-on-GKE ocean ingestion path with managed Pub/Sub. This could reduce broker, node and persistent-disk operations. Before switching, I would test ordering, replay, retention and delivery behaviour against Greenleaf's requirements. Kafka should only be retained if its replay or streaming characteristics provide sufficient value to justify its operating cost.
+
+I would keep Cloud Storage as the raw-file and event archive, Dataflow for managed stream processing where required, and BigQuery as the reporting store. The pipeline should validate required fields, preserve event identifiers, handle duplicates idempotently and make late or invalid events visible for investigation. Historical carrier files would continue through a batch path with shared, tested reliability definitions.
+
+Operational monitoring should cover the complete ocean path: source-to-BigQuery freshness, processing latency, consumer or subscription backlog, failed records and pipeline availability. Alerts should be based on Greenleaf's 60-second objective rather than relying on the existing air-event alert.
+
+Finally, I would right-size or autoscale processing resources based on measured traffic, avoid leaving development clusters running, and test the design against Greenleaf's $100 monthly budget. Any cost reduction must be validated against freshness, replay and durability. The historical lane results should also drive carrier reviews, especially for CNYTN → USLAX, while recognising that the platform can identify performance problems but cannot control vessel schedules.

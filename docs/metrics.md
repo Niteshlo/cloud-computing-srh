@@ -80,7 +80,7 @@ KST = Kestrel Maritime, NWL = Northwind Lines, ORS = Orion Sea Freight.
 ## Operational metrics and measurement
 
 The project covers ocean shipments for Greenleaf Foods (SHP04) on the
-four trade lanes listed above. The monthly budget is $100.
+four trade lanes listed above. Greenleaf's monthly customer budget is $100.
 
 ### 1. Live data freshness
 
@@ -110,6 +110,27 @@ Late-arriving source events should be distinguished from slow platform
 processing. Record event time separately from platform receipt time.
 Duplicate and invalid events should be handled consistently so that
 they do not distort freshness reporting.
+
+### Live freshness investigation — 15 December 2026
+
+A live Kafka-to-Dataflow-to-BigQuery investigation confirmed that
+Greenleaf SHP04 Ocean events were reaching `freight.live_events`.
+
+Observed snapshot:
+- 174 SHP04 Ocean events in the preceding 10 minutes.
+- Latest observed event age: approximately 9 seconds.
+- P95 observed event age: approximately 560 seconds.
+- Kafka consumer lag: 4 messages across the three partitions.
+
+**Assessment:** Live ingestion was functioning, but the 60-second freshness
+target was not demonstrated. The P95 event age was substantially above
+the target. Event age is not the same as end-to-end processing latency
+defined above, so this investigation is operational evidence rather than
+a formal latency-compliance measurement.
+
+The existing Cloud Monitoring alert monitors the Air Pub/Sub subscription;
+it does not monitor the Greenleaf Ocean Kafka path. A dedicated Ocean
+freshness alert remains outstanding.
 
 ### 2. Ocean shipment on-time reliability
 
@@ -158,7 +179,7 @@ same way on future sailings.
   receiving plans and capacity.
 - Review carrier performance by lane rather than relying only on
   overall carrier averages.
-- Monitor processing costs against the approved $100 monthly budget.
+- Monitor the GCP billing account against its configured €100 monthly budget, and assess Greenleaf platform costs against the customer's $100 monthly target using a consistent exchange rate.
 
 The platform provides timely information and decision support. It
 does not directly control vessel schedules or guarantee that the
