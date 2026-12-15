@@ -43,12 +43,16 @@ Its purpose is to make the latest shipment information available to operational 
 
 **Data flow:**
 
-Shipment Events → Pub/Sub / Kafka → Dataflow → BigQuery Live Tables → Operations View
+Ocean Events → Kafka on GKE ─┐
+                             ├→ Dataflow → BigQuery Live Tables → Operations View
+Air Events → Pub/Sub ────────┘
+
+In the implemented course pipeline, Dataflow reads ocean events from Kafka and air events from Pub/Sub. Greenleaf Foods is ocean-only, so its live shipment events use the Kafka input. Pub/Sub is used for the separate air-event path.
 
 **Components:**
 
 1. **Shipment Events:** Provide updates about vessel departures, arrivals, shipment locations and delays.
-2. **Pub/Sub and Kafka:** Receive and distribute shipment messages between data producers and processing systems.
+2. **Kafka:** Receives ocean shipment events for the Greenleaf implementation. **Pub/Sub:** Receives events for the separate air-event pipeline.
 3. **Dataflow:** Processes streaming events continuously, including filtering, transformation and handling late-arriving data.
 4. **BigQuery Live Tables:** Store recent shipment information for operational queries.
 5. **Operations View:** Displays shipment status and helps operations teams identify potential problems.
@@ -69,13 +73,13 @@ Its purpose is to prepare historical and structured freight information for busi
 
 **Data flow:**
 
-Carrier Rate Files → Cloud Storage → Dataproc → BigQuery Curated Tables → Executive View
+Carrier Files → Cloud Storage → BigQuery Load Jobs and SQL Transformations → BigQuery Curated Tables → Executive Reports
 
 **Components:**
 
 1. **Carrier Rate Files:** Contain transportation rates, carrier details and other scheduled business information.
 2. **Google Cloud Storage:** Stores original files before processing.
-3. **Dataproc:** Processes larger datasets using big-data technologies such as Apache Spark.
+3. **BigQuery Load Jobs and SQL:** Load carrier files from Cloud Storage and transform the data into curated tables. Dataproc/Spark was explored separately during the course, but is not required for this Greenleaf batch path.
 4. **BigQuery Curated Tables:** Store cleaned, organised and transformed information.
 5. **Executive View:** Provides historical reports about carrier reliability, shipment delays and transportation costs.
 
@@ -102,7 +106,7 @@ The platform receives information from two main sources:
 
 Different services receive the incoming information.
 
-- Pub/Sub and Kafka handle streaming messages.
+- Kafka receives ocean events in the implemented Greenleaf pipeline; Pub/Sub receives the separate air-event stream.
 - Cloud Storage stores incoming carrier files.
 
 ### Step 3 – Data Processing
@@ -110,7 +114,7 @@ Different services receive the incoming information.
 The information follows the appropriate processing path.
 
 - Dataflow processes real-time shipment events.
-- Dataproc processes scheduled batch datasets.
+- BigQuery load jobs and SQL transformations process Greenleaf's scheduled carrier files. Dataproc/Spark was a separate course exercise.
 
 ### Step 4 – Data Storage
 
@@ -144,7 +148,7 @@ The final information helps businesses:
 | Apache Kafka | Supports event streaming and message distribution |
 | Dataflow | Processes continuous shipment events |
 | Google Cloud Storage | Stores original carrier files |
-| Dataproc | Processes large batch datasets |
+| Dataproc | Explored for large-scale batch processing during the course; not required for Greenleaf's documented BigQuery batch path |
 | BigQuery | Stores and analyses freight information |
 | SQL | Queries, transforms and analyses data |
 | Operations View | Displays current shipment information |
@@ -404,7 +408,7 @@ The architecture separates these into a live processing path and a batch process
 
 **Data flow:**
 
-Carrier Tracking Events → Pub/Sub → Dataflow Streaming → Event-Time Processing → BigQuery Live Tables → Operations Dashboard → Delay Alerts → Warehouse Team
+Carrier Tracking Events → Proposed Pub/Sub Ingestion → Dataflow Streaming → Event-Time Processing → BigQuery Live Tables → Operations Dashboard → Delay Alerts → Warehouse Team
 
 **Responsibilities:**
 
@@ -415,7 +419,13 @@ Carrier Tracking Events → Pub/Sub → Dataflow Streaming → Event-Time Proces
 - Identify potential delays.
 - Notify warehouse teams when arrival schedules may be affected.
 
-**Target:** Make relevant shipment information available within 60 seconds.
+**Target:** Make relevant shipment information available within 60 seconds. This is a proposed service target that must be measured and validated; it is not a result already demonstrated by the existing alert.
+
+**Implementation status and monitoring:**
+
+The current course implementation reads ocean events from Kafka on GKE and air events from the separate Pub/Sub subscription. Greenleaf Foods is ocean-only, so its implemented live input is Kafka. The Pub/Sub-based ocean ingestion shown above is a proposed production redesign, not the current Greenleaf implementation.
+
+The configured one-minute Cloud Monitoring alert watches the `air-events-dataflow` Pub/Sub subscription. It does not monitor Greenleaf's Kafka ocean-event input. The production design therefore needs Kafka consumer-lag and end-to-end ocean-event freshness monitoring. Any migration to Pub/Sub should be tested for replay, ordering, durability and the 60-second freshness target.
 
 ### B. Batch Processing Path – Historical Analysis 📦
 
@@ -477,7 +487,9 @@ Important considerations include:
 - Monitor Cloud Storage usage.
 - Review the costs of managed services before deployment.
 
-The architecture is a proposed design. Its actual monthly cost must be validated against the $100 budget before production deployment.
+The current cost estimate is documented in `docs/cost-estimate.md`. It gives an always-on Kafka/GKE course-infrastructure scenario of €249.15 per month, which is €149.15 above Greenleaf's $100 budget, before additional variable costs. This is a course-infrastructure scenario, not a final forecast for the proposed Pub/Sub-based production redesign.
+
+The production design must be costed and tested against the $100 monthly budget. Any reduction in continuously running compute or infrastructure must be evaluated against the 60-second freshness, replay and durability requirements.
 
 The course reference architecture includes technologies such as Kafka, GKE, Dataproc/Spark and Databricks, which were explored during the workshops. They are not all part of the proposed Greenleaf production baseline and should not be treated as continuously running production services unless a specific deployment decision requires them.
 
@@ -513,7 +525,7 @@ The BigQuery analysis of 114 shipments identified that three out of four trade l
 
 Based on these findings, a Lambda Architecture was proposed to combine real-time shipment monitoring with scheduled historical data processing.
 
-The live processing path supports the 60-second freshness requirement, while the batch processing path supports historical reporting and carrier performance analysis.
+The proposed live processing path is designed to meet the 60-second freshness target, but this must be validated through end-to-end monitoring of Greenleaf's ocean events. The batch processing path supports historical reporting and carrier performance analysis.
 
 The proposed solution gives Greenleaf Foods a foundation for better shipment visibility, earlier delay detection and improved warehouse planning.
 
