@@ -503,6 +503,8 @@ The individual project is documented through three main deliverables:
 | `docs/metrics.md` | Documents shipment performance, lane-level delay and on-time delivery results |
 | `docs/architecture/greenleaf-architecture.md` | Explains the proposed Greenleaf Foods data architecture |
 | `docs/adr/001-processing-pattern.md` | Documents the decision to use Lambda Architecture and its trade-offs |
+| `docs/adr/002-kafka-vs-pubsub.md` | Documents the event transport decision: Kafka vs Pub/Sub |
+| `docs/adr/003-bigquery-vs-databricks.md` | Documents the analytics platform decision: BigQuery vs Databricks |
 
 These documents provide the business evidence, architecture design and technical reasoning behind the individual project.
 
@@ -580,3 +582,54 @@ flowchart LR
     files["Rate files<br/>built · session 2"] --> gcs["Cloud Storage<br/>built · sessions 1–2"] --> dataproc["Dataproc<br/>session 8"] --> bqcurated["BigQuery curated<br/>built · session 2"] --> exec["Exec view<br/>built · session 2"]
   end
 ```
+## 13. Deployment and Teardown Runbook
+
+### 13.1 Deployment order
+
+Deploy the platform in this order, following each session's instructions:
+
+1. Session 1 – GCP foundations and raw Cloud Storage.
+2. Session 2 – BigQuery datasets and initial data.
+3. Session 3 – Batch, streaming and architecture patterns.
+4. Session 4 – GKE and Artifact Registry.
+5. Session 5 – Kafka on GKE using Strimzi.
+6. Session 6 – Pub/Sub and App Engine.
+7. Session 7 – Dataflow streaming pipelines.
+8. Session 8 – Dataproc and Spark batch processing.
+9. Session 9 – Databricks lakehouse exercise.
+10. Session 10 – Monitoring, alerting, budget and CI.
+
+For Terraform-managed resources, run these commands from the relevant starter directory:
+
+```bash
+terraform init
+terraform plan
+terraform apply
+```
+
+
+### 13.2 Teardown and cost control
+
+After processing and testing:
+
+1. Drain or stop active Dataflow jobs.
+2. Delete the temporary Dataproc cluster.
+3. Scale the GKE node pool to zero; retain the cluster if needed for replay.
+4. Stop event generators and producer processes.
+5. Keep monitoring, alerting and budget resources enabled.
+
+Verify that compute workloads are stopped:
+
+```bash
+gcloud dataflow jobs list --region europe-west3 --status=active
+gcloud dataproc clusters list --region europe-west3
+kubectl get nodes
+```
+
+A Dataproc NOT_FOUND response means the named cluster is already deleted.
+
+**Data retention:** Do not run `terraform destroy` as routine shutdown. Preserve Kafka PersistentVolumeClaims and disks, the raw Cloud Storage archive, BigQuery datasets and tables, and required monitoring resources. Kafka storage can continue to incur charges even when GKE has zero worker nodes.
+
+### 13.3 Operational notes
+
+Use the individual session instructions for exact configuration, deployment scripts and resource dependencies. Review Terraform plans before applying changes, and verify that no billable compute workloads remain after the workshop.

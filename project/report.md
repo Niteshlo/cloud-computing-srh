@@ -71,7 +71,3 @@ The monthly budget is $100. The billing report for 16 November to 15 December 20
 The always-on Kafka/GKE course-infrastructure scenario is estimated at $249.15 per month. It assumes one continuously running `e2-standard-4` GKE node, 30 GB of GKE boot disk and Kafka persistent disks, and one continuously running `e2-standard-2` Dataflow worker using its default 400 GB disk. This scenario is $149.15 above the $100 budget, before additional variable costs such as Pub/Sub, BigQuery, storage, networking and monitoring. It is not a final forecast for a redesigned Pub/Sub-based production architecture.
 
 This always-on course-infrastructure scenario therefore does not meet the budget target. The first cost-saving investigation would be whether the continuously running Dataflow worker and the GKE/Kafka resources are necessary for the production design. Reducing or removing them could lower costs, but may affect event-processing freshness, replay capability or durability. Any change must be tested against Greenleaf's 60-second freshness requirement.
-
-## 5. The redesign
-
-*To be completed after the architecture board and evolution brief.*
