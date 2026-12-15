@@ -35,3 +35,9 @@ Sessions run 16:30–19:00 in seminar room 1.4.
 - `project/` — brief, report template, marking criteria
 - `architecture/` — reference architecture
 - `event-generator/` — the shipment event generator used from session 2
+
+## Monitoring and cost
+
+**Freshness alert.** The Cloud Monitoring alert "Air events are waiting too long" watches the age of the oldest unread message in the Pub/Sub subscription `air-events-dataflow`. If an event waits longer than 1 minute, an email goes to the address in `alert_email`. That is below the launch customer's freshness target of <TARGET>, so we hear before the target is broken. The dashboard in `sessions/10-production-readiness-and-project-lab/starter` shows the same metric.
+
+**Budget.** A monthly budget of 100 (credits excluded) emails at 50% and 90% of spend and when the forecast reaches 100%. It only notifies; it does not stop anything.
