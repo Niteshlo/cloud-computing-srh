@@ -599,14 +599,20 @@ Deploy the platform in this order, following each session's instructions:
 9. Session 9 – Databricks lakehouse exercise.
 10. Session 10 – Monitoring, alerting, budget and CI.
 
-For Terraform-managed resources, run these commands from the relevant starter directory:
 
-```bash
-terraform init
-terraform plan
-terraform apply
-```
+The Terraform configuration directories are:
 
+- Session 1: `sessions/01-cloud-architecture-and-gcp-fundamentals/starter`
+- Session 2: `sessions/02-storing-data-in-the-cloud/starter`
+- Session 4: `sessions/04-docker-and-kubernetes-on-gke/starter`
+- Session 6: `sessions/06-pub-sub-and-app-engine/starter`
+- Session 7: `sessions/07-dataflow/starter`
+- Session 8: `sessions/08-spark-on-dataproc/starter`
+- Session 10: `sessions/10-production-readiness-and-project-lab/starter`
+
+Run `terraform init`, `terraform plan` and `terraform apply` only from the relevant directory, after reviewing its configuration.
+
+Deployment scripts include `load.sh` (Session 2), `install-strimzi.sh` (Session 5), `open-kafka-to-vpc.sh` and `run-on-dataflow.sh` (Session 7), `build-stream-table.sh`, `run-batch.sh` and `run-replay.sh` (Session 8), and `export.sh` (Session 9).
 
 ### 13.2 Teardown and cost control
 
