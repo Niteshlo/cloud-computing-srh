@@ -38,6 +38,6 @@ Sessions run 16:30–19:00 in seminar room 1.4.
 
 ## Monitoring and cost
 
-**Freshness alert.** The Cloud Monitoring alert "Air events are waiting too long" watches the age of the oldest unread message in the Pub/Sub subscription `air-events-dataflow`. If an event waits longer than 1 minute, an email goes to the address in `alert_email`. That is below the launch customer's freshness target of YOUR_TARGET_HERE, so we hear before the target is broken. The dashboard in `sessions/10-production-readiness-and-project-lab/starter` shows the same metric.
+**Freshness alert.** The Cloud Monitoring alert "Air events are waiting too long" watches the age of the oldest unread message in the Pub/Sub subscription `air-events-dataflow`. If an event waits longer than 1 minute, an email goes to the address in `alert_email`. The launch customer (Greenleaf Foods, SHP04) needs data no more than 60 seconds old. 1 minute is the shortest alert threshold Pub/Sub metrics support, so the alert fires as the target is reached, not before. The dashboard in `sessions/10-production-readiness-and-project-lab/starter` shows the same metric.
 
 **Budget.** A monthly budget of 100 (credits excluded) emails at 50% and 90% of spend and when the forecast reaches 100%. It only notifies; it does not stop anything.
