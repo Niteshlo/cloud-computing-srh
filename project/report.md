@@ -113,10 +113,11 @@ should pass through pull requests and automated pipelines, supported
 by monitoring, runbooks and audit records.
 
 For Greenleaf, the platform must process refrigerated-container
-sensor readings every minute while at sea. Unsafe readings must
-reach the warehouse within 60 seconds. If a vessel is expected to
-arrive more than 12 hours late, the relevant destination warehouse
-team must be notified within five minutes.
+sensor readings every minute while at sea and retain those readings
+for one year. Unsafe readings must reach the warehouse within
+60 seconds. If a vessel is expected to arrive more than 12 hours
+late, only the relevant destination warehouse team must be notified
+within five minutes.
 
 The platform-wide cost target is an average of no more than $50
 per shipper per month at 25 shippers, giving a maximum total
