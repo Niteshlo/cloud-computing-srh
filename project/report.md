@@ -99,7 +99,9 @@ raw files, analytical data, derived results, exports, replicas and
 applicable backups within 30 days. Retention obligations, such as
 Greenleaf's one-year sensor retention, must be handled explicitly.
 
-The redesigned service should target 99.5% monthly availability.
+The redesigned service should target 99.5% monthly availability,
+with less than four hours of downtime per month. At 99.5% availability,
+a 30-day month permits at most 3 hours and 36 minutes of downtime.
 Multi-zone deployment should protect against a single-zone failure.
 Regional disaster recovery must achieve an RPO of no more than one
 hour. The recovery time objective still needs to be agreed and tested.
