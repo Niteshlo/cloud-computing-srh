@@ -108,3 +108,188 @@ The 26th-shipper amount remains to be measured before approval.
 - Validate the monthly total against the $1,250 ceiling at 25 shippers.
 - Measure the 26th shipper's incremental bill and check for capacity steps.
 
+
+### Session 11 workload assumptions
+
+The following figures are planning assumptions, not measured production
+traffic or a final pricing quote.
+
+- Historical replay baseline: approximately 12,570 events per day.
+- Growth assumption: four times the historical baseline across the
+  redesigned platform.
+- Planned workload: approximately 50,280 events per day.
+- Average event size: 1 KB, assumed for cost modelling.
+- Planning month: 30 days.
+- Estimated monthly events: approximately 1.508 million.
+- Estimated published event data: approximately 1.508 GB per month.
+- Assuming one subscription delivery, combined publish and delivery
+  throughput is approximately 3.02 GB per month.
+
+Pub/Sub may remain within the first 10 GiB monthly free throughput
+allowance, subject to total usage across the billing account and
+additional subscriptions. This is a provisional $0 estimate, not
+a guaranteed account charge.
+
+### Dataflow streaming — 25-shipper planning estimate
+
+Planning assumption: one continuously running Dataflow streaming job
+for 730 hours per month in europe-west3.
+
+For a transparent baseline, use one default streaming worker without
+Streaming Engine:
+
+| Resource | Assumption | Monthly estimate |
+|---|---|---:|
+| Worker vCPU | 4 vCPU x $0.069 x 730 hours | $201.48 |
+| Worker memory | 15 GiB x $0.003557 x 730 hours | $38.95 |
+| Persistent disk | 400 GB x $0.000054 x 730 hours | $15.77 |
+| **Dataflow baseline** | **One worker, 730 hours** | **$256.20** |
+
+These are planning estimates using published Dataflow rates, not
+measured charges or a final quote. The estimate excludes additional
+workers, Streaming Engine, logging, networking and other dependent
+services. Autoscaling above one worker increases the compute cost;
+persistent disk billing depends on the configured maximum worker count.
+
+This baseline shows that a continuously running default Dataflow
+worker is expensive relative to the platform's $1,250 monthly ceiling.
+The design must validate worker sizing, autoscaling limits and
+alternative processing patterns before production approval.
+
+
+### BigQuery — 25-shipper planning estimate
+
+The platform workload assumption is approximately 1.508 million
+events per month, with an average event message size of 1 KB.
+
+For a conservative storage illustration only, assume each event
+also occupies 1 KB of BigQuery logical storage. This is a planning
+proxy, not a measured BigQuery row size: the stored representation
+may be smaller or larger than the Pub/Sub message.
+
+| Component | Planning assumption | Monthly estimate |
+|---|---|---:|
+| New event data | Approximately 1.508 GB per month | Accumulates over time |
+| Twelve-month event data | Approximately 18.1 GB (16.9 GiB), before other data | Illustrative storage level |
+| On-demand queries | Within the first 1 TiB processed per month | $0 provisionally |
+
+BigQuery's first 10 GiB of storage and first 1 TiB of on-demand
+query processing are free each month, subject to billing-account
+usage. At the end of this illustrative twelve-month period, the
+event data alone would exceed the 10 GiB storage allowance by
+approximately 6.9 GiB. At the indicative Frankfurt active logical
+storage rate of $0.023 per GiB-month, the excess represents an
+estimated storage run-rate of approximately $0.16 per month at
+that point. This is not the cumulative storage cost for the year.
+
+This illustration excludes Greenleaf's separate sensor dataset,
+additional audit history, benchmark workloads, query usage above
+the free allowance and other tenants' retained data. Actual costs
+depend on measured BigQuery logical bytes, retention, queries and
+total billing-account usage.
+
+Use partition filters, clustered tables and maximum-bytes-billed
+query limits to control analytical costs.
+
+### Cloud Storage — 25-shipper planning estimate
+
+The raw event archive and customer-specific retained data must be
+costed separately. The historical Cloud Storage charge of €1.38
+does not establish the future archive size or monthly storage cost.
+
+For Greenleaf sensor retention, use this explicitly provisional
+sizing scenario:
+
+- Active refrigerated containers: 100 (planning assumption only).
+- Reading frequency: one reading per container per minute.
+- Average reading size: 1 KB (planning assumption).
+- Daily readings: 144,000.
+- Daily sensor data: approximately 144 MB.
+- Monthly sensor data: approximately 4.32 GB for a 30-day month.
+- One-year retained sensor data: approximately 52.56 GB for 365 days.
+
+These figures exclude file-format overhead, metadata, replication,
+versioning, backups and other storage operations.
+
+The final Cloud Storage estimate must use the selected storage
+class and location, actual object and operation counts, retention
+policy and any replication or backup requirements. The 100-container
+scenario must be replaced with Greenleaf's confirmed container count
+before production approval.
+
+#### Greenleaf sensor storage cost illustration
+
+Assume Cloud Storage Standard regional storage in europe-west3
+at an indicative published rate of $0.023 per GiB-month.
+
+The 52.56 GB steady-state sensor archive is approximately
+48.95 GiB. Its estimated storage charge is:
+
+48.95 GiB x $0.023 = approximately $1.13 per month.
+
+This is storage capacity only. It excludes object operations,
+replication, backups, network transfer and metadata overhead.
+The container count and reading size remain planning assumptions.
+
+### Shared services — costs still to validate
+
+The following shared services are required by the proposed architecture.
+Their monthly costs are not yet quantified and must not be treated as zero.
+
+| Shared service | Cost driver | Estimate status |
+|---|---|---|
+| Cloud Monitoring and Logging | Metrics volume, log ingestion and retention | To measure |
+| Networking | Inter-zone traffic, internet egress and regional replication | To measure |
+| Identity and security | IAM, audit logging, secrets and security controls | To validate |
+| API hosting | Requests, compute, scaling and gateway charges | To measure |
+| Notifications | Message delivery and processing volume | To measure |
+| Backups and disaster recovery | Backup storage, replication and recovery capacity | To measure |
+| Raw event archive | Event volume, retention, object operations and storage class | To measure |
+
+The historical Cloud Monitoring charge of €1.22 is evidence of
+course-project usage only; it is not a production estimate for
+25 shippers.
+
+The final cost model must include these services before claiming
+that the $1,250 monthly ceiling is met.
+
+### Cost allocation at 25 shippers — partial estimate
+
+The following allocation separates quantified costs from services
+that still require measurement. It is not a final platform forecast.
+
+| Cost item | Monthly platform cost | Allocation |
+|---|---:|---|
+| Dataflow streaming baseline | $256.20 | Shared equally: $10.25 per shipper |
+| Greenleaf sensor storage | $1.13 | SHP04 only |
+| Pub/Sub | $0 provisionally | Shared; subject to free allowance |
+| BigQuery | $0 initially provisionally | Shared; storage grows over time |
+| Other shared services and raw archive | Not yet measured | To be measured and allocated |
+
+The quantified partial platform subtotal is approximately $257.33
+per month. This excludes unpriced services and is not evidence that
+the $1,250 monthly platform ceiling has been met.
+
+The partial average is approximately $10.29 per shipper per month
+when the Greenleaf-specific sensor storage is included in the
+platform total and divided across 25 shippers. This is an allocation
+average, not an assertion that every shipper incurs the same cost.
+
+### 26th shipper — incremental cost method
+
+The 26th shipper must be costed using its incremental workload,
+not by dividing the existing platform bill by 26.
+
+Incremental monthly cost is:
+
+- Tenant-specific ingestion, storage, queries and exports for the
+  additional shipper.
+- Additional shared processing and service usage caused by that
+  shipper.
+- Any additional worker, disk, capacity or availability step needed
+  to maintain service targets.
+
+The current estimate does not contain enough measured information
+to assign a reliable dollar amount to the 26th shipper. Measure its
+incremental workload and check whether existing shared capacity can
+absorb it before assigning a final figure.
