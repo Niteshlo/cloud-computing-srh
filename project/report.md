@@ -83,3 +83,63 @@ I would keep Cloud Storage as the raw-file and event archive, Dataflow for manag
 Operational monitoring should cover the complete ocean path: source-to-BigQuery freshness, processing latency, consumer or subscription backlog, failed records and pipeline availability. Alerts should be based on Greenleaf's 60-second objective rather than relying on the existing air-event alert.
 
 Finally, I would right-size or autoscale processing resources based on measured traffic, avoid leaving development clusters running, and test the design against Greenleaf's $100 monthly budget. Any cost reduction must be validated against freshness, replay and durability. The historical lane results should also drive carrier reviews, especially for CNYTN → USLAX, while recognising that the platform can identify performance problems but cannot control vessel schedules.
+
+### Multi-tenant evolution
+
+The next stage is to evolve the Greenleaf platform into a shared
+service for up to 25 independent shippers. Each shipper must have
+a unique tenant identity. Authentication and authorization must
+prevent access to another shipper's events, rates, reports,
+dashboards, API responses and exports.
+
+Onboarding should use a repeatable, automated process rather than
+manual infrastructure changes. When a contract ends and deletion
+is requested, a tenant inventory and deletion workflow must cover
+raw files, analytical data, derived results, exports, replicas and
+applicable backups within 30 days. Retention obligations, such as
+Greenleaf's one-year sensor retention, must be handled explicitly.
+
+The redesigned service should target 99.5% monthly availability.
+Multi-zone deployment should protect against a single-zone failure.
+Regional disaster recovery must achieve an RPO of no more than one
+hour. The recovery time objective still needs to be agreed and tested.
+
+The engineering team should use separate development, test and
+production environments. Terraform state should be stored remotely
+with controlled access. Infrastructure and application changes
+should pass through pull requests and automated pipelines, supported
+by monitoring, runbooks and audit records.
+
+For Greenleaf, the platform must process refrigerated-container
+sensor readings every minute while at sea. Unsafe readings must
+reach the warehouse within 60 seconds. If a vessel is expected to
+arrive more than 12 hours late, the relevant destination warehouse
+team must be notified within five minutes.
+
+The platform-wide cost target is an average of no more than $50
+per shipper per month at 25 shippers, giving a maximum total
+platform cost of $1,250 per month. This is a target derived from
+Greenleaf's $100 budget, not a measured forecast. Shared and
+tenant-specific costs must be measured separately, including the
+incremental cost of onboarding a 26th shipper.
+
+Migration should proceed in phases: establish security and
+infrastructure foundations, introduce tenant-aware processing,
+validate data and isolation, then onboard customers gradually.
+The existing Greenleaf path should remain available as a rollback
+option until the replacement passes functional, performance,
+security and cost checks.
+
+
+### Benchmarking and API protection
+
+Carrier benchmarks should use daily lane-level aggregates across
+eligible shippers. A minimum cohort of five shippers per lane is
+a proposed privacy threshold, not a guarantee of anonymity.
+Suppress results for sparse lanes where individual activity could
+be inferred. Review the threshold before release.
+
+The authenticated API should derive tenant identity from credentials,
+not a customer-supplied tenant ID. Apply per-tenant quotas, rate
+limits and workload controls so that one shipper's usage does not
+degrade service for others.
