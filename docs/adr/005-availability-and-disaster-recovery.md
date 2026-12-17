@@ -41,7 +41,10 @@ and a documented cross-region disaster recovery capability.
   than one hour after regional loss.
 - Target an RTO of no more than four hours after regional loss.
   Validate this target through timed recovery exercises.
-- Monitor availability against the 99.5% monthly target.
+- Monitor availability against the 99.5% monthly target. For a
+30-day month, this permits approximately 3 hours and 36 minutes
+of downtime; the customer-facing operations view must remain
+below the four-hour monthly downtime limit.
 
 ## Consequences
 

@@ -69,7 +69,9 @@ Adopt the second approach as the proposed design.
 - Helps prevent one tenant from consuming disproportionate
   shared API capacity.
 - Protects Greenleaf's time-critical temperature-alert path
-  from competing benchmark and API workloads.
+  from competing benchmark and API workloads. Benchmark and API
+  processing must not cause unsafe-temperature alerts to exceed
+  the 60-second delivery target.
 - Provides measurable controls for privacy and service fairness.
 
 ### Costs and risks

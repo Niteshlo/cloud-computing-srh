@@ -65,7 +65,11 @@ model has already been deployed.
 The additional monthly cost of tenant isolation is not yet measured.
 It must be included in the 25-shipper cost model. Authorization and
 tenant filtering must not prevent Greenleaf's unsafe-temperature
-alerts from reaching the warehouse within 60 seconds.
+alerts from reaching the warehouse within 60 seconds. The alert path
+must be isolated from competing tenant workloads, and a tenant
+authorization failure must fail closed without silently dropping or
+misrouting a Greenleaf safety alert. Alert delivery and routing must
+be monitored and tested independently.
 
 ## Deletion and retention
 
