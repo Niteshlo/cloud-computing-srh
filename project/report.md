@@ -104,7 +104,8 @@ with less than four hours of downtime per month. At 99.5% availability,
 a 30-day month permits at most 3 hours and 36 minutes of downtime.
 Multi-zone deployment should protect against a single-zone failure.
 Regional disaster recovery must achieve an RPO of no more than one
-hour. The recovery time objective still needs to be agreed and tested.
+hour and a proposed RTO of no more than four hours. Both are planning
+targets that must be validated through timed recovery exercises.
 
 The engineering team should use separate development, test and
 production environments. Terraform state should be stored remotely
@@ -133,6 +134,36 @@ The existing Greenleaf path should remain available as a rollback
 option until the replacement passes functional, performance,
 security and cost checks.
 
+
+### Riskiest migration step and rollback
+
+The riskiest step is switching Greenleaf's live event ingestion
+from the existing Kafka-based path to the redesigned managed
+ingestion path. An incomplete cutover could lose or delay events,
+create duplicate processing, or prevent temperature alerts from
+reaching the warehouse within 60 seconds.
+
+I would reduce this risk by running the new path in parallel
+without initially replacing the existing customer-facing path.
+Before cutover, I would reconcile event and shipment IDs, counts,
+event-time ranges, shipment status and reliability results. I would
+also test duplicate handling, alert latency, notification routing
+and recovery under representative load.
+
+The cutover would be stopped and rolled back if reconciliation
+shows unexplained missing events, tenant-isolation tests fail,
+the Greenleaf freshness or alert targets are missed, or the new
+path causes incorrect customer-facing results. I would route
+Greenleaf back to the existing path, disable the new route and
+preserve the raw source data. Affected events would be replayed
+using stable event IDs and idempotent writes before another
+cutover attempt. The old path would not be retired until the new
+path passes acceptance checks.
+
+The main trade-off is temporary duplicate infrastructure and
+validation cost. I would keep the overlap controlled and measure
+it against the migration budget rather than risk an unverified
+production switch.
 
 ### Benchmarking and API protection
 

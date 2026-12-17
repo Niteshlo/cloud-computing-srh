@@ -12,7 +12,7 @@ unavailable.
 
 If the complete region is lost, the platform must recover with
 a recovery point objective (RPO) of no more than one hour.
-The recovery time objective (RTO) must be defined and tested.
+The proposed recovery time objective (RTO) is no more than four hours. This is a planning target and must be validated through recovery exercises.
 
 The existing coursework environment used a single-zone GKE
 cluster. It does not demonstrate the required production
@@ -39,8 +39,8 @@ and a documented cross-region disaster recovery capability.
   each critical data store.
 - Design recovery procedures to achieve an RPO of no more
   than one hour after regional loss.
-- Define an explicit RTO with the business and validate it
-  through recovery exercises.
+- Target an RTO of no more than four hours after regional loss.
+  Validate this target through timed recovery exercises.
 - Monitor availability against the 99.5% monthly target.
 
 ## Consequences
@@ -48,6 +48,8 @@ and a documented cross-region disaster recovery capability.
 ### Benefits
 
 - Reduces dependence on one availability zone.
+- Aims to keep critical Greenleaf temperature-alert processing
+  available during a single-zone failure; failover must be tested.
 - Provides a documented approach to regional recovery.
 - Makes recovery objectives measurable and testable.
 

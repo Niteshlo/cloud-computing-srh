@@ -14,6 +14,18 @@ carrier results, sensor readings, dashboards, API responses or exports.
 A departing shipper's data must be located and deleted within 30 days
 when contract terms and applicable retention rules permit.
 
+## Options considered
+
+1. **Separate projects per shipper:** provides strong resource
+   and access boundaries, but increases infrastructure and
+   administration overhead as the platform grows.
+2. **Separate BigQuery datasets per shipper:** provides clear
+   analytical data boundaries, but increases dataset and policy
+   management effort.
+3. **Shared tables with enforced row-level policies:** reduces
+   duplication and simplifies shared analytics, but requires
+   rigorous authorization and isolation testing.
+
 ## Decision
 
 Adopt tenant-aware data isolation as a mandatory platform-wide design.
@@ -47,6 +59,13 @@ model has already been deployed.
 - Access policies and deletion workflows increase operational complexity.
 - Shared tables require careful policy testing.
 - Separate datasets may increase administration and operating costs.
+
+### Cost and freshness impact
+
+The additional monthly cost of tenant isolation is not yet measured.
+It must be included in the 25-shipper cost model. Authorization and
+tenant filtering must not prevent Greenleaf's unsafe-temperature
+alerts from reaching the warehouse within 60 seconds.
 
 ## Deletion and retention
 

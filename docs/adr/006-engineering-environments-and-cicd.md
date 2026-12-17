@@ -54,6 +54,8 @@ model.
 ### Costs and risks
 
 - Separate environments increase resource and administration costs.
+  Non-production resources should be scaled down when not in use
+  to protect the monthly platform budget.
 - CI/CD pipelines and remote state require initial setup and
   ongoing maintenance.
 - Incorrect permissions or pipeline configuration can still

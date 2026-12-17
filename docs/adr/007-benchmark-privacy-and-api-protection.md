@@ -68,6 +68,8 @@ Adopt the second approach as the proposed design.
 - Prevents access to another shipper's operational records.
 - Helps prevent one tenant from consuming disproportionate
   shared API capacity.
+- Protects Greenleaf's time-critical temperature-alert path
+  from competing benchmark and API workloads.
 - Provides measurable controls for privacy and service fairness.
 
 ### Costs and risks
