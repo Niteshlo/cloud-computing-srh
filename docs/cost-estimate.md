@@ -293,3 +293,74 @@ The current estimate does not contain enough measured information
 to assign a reliable dollar amount to the 26th shipper. Measure its
 incremental workload and check whether existing shared capacity can
 absorb it before assigning a final figure.
+
+### 26th shipper — illustrative workload scenario
+
+For an initial marginal-cost scenario, assume the 25 existing
+shippers contribute equally to the projected platform workload.
+This is a planning assumption; actual tenant traffic will differ.
+
+| Measure | Existing 25 shippers | Average additional shipper |
+|---|---:|---:|
+| Events per day | 50,280 | Approximately 2,011 |
+| Events per 30-day month | 1,508,400 | 60,336 |
+| Event data per month at 1 KB | 1.508 GB | Approximately 60.3 MB |
+| Pub/Sub publish plus one delivery | 3.02 GB | Approximately 120.7 MB |
+
+The additional shipper's event traffic is provisionally expected
+to fit within the Pub/Sub free allowance, subject to total
+billing-account usage and subscription deliveries.
+
+Using the 1 KB BigQuery storage proxy, the additional shipper
+adds approximately 60.3 MB of logical event data per month.
+This is a planning estimate, not measured storage.
+
+If the existing Dataflow worker has sufficient spare capacity,
+the 26th shipper may not require another fixed worker. If capacity
+testing requires one additional identical worker, the illustrative
+incremental Dataflow cost is $256.20 per month. This is a
+conditional capacity-step scenario, not an assumed automatic charge.
+
+The 26th shipper's final incremental bill must also include its
+measured raw archive, queries, exports, notifications and any
+additional shared services. These costs remain unquantified.
+
+### Side-by-side platform cost scenarios
+
+The following comparison uses only the quantified partial estimate.
+It is not a complete production bill because several shared
+services and tenant-specific costs remain unmeasured.
+
+| Measure | 25 shippers | 26 shippers: no new worker | 26 shippers: one additional worker |
+|---|---:|---:|---:|
+| Dataflow streaming workers | 1 | 1 | 2 |
+| Dataflow monthly estimate | $256.20 | $256.20 | $512.40 |
+| Greenleaf sensor storage illustration | $1.13 | $1.13 | $1.13 |
+| Quantified partial platform total | $257.33 | $257.33 | $513.53 |
+| Partial average per shipper | $10.29 | $9.90 | $19.75 |
+| Remaining headroom against the applicable comparison ceiling of $1,250 | $992.67 | $992.67 | $736.47 |
+
+The 26-shipper averages are allocation illustrations: they divide
+the quantified platform subtotal by 26. The Greenleaf sensor
+storage remains attributable to SHP04; it is not an equal
+individual cost for every shipper.
+
+The no-new-worker scenario assumes the existing worker has enough
+spare capacity to process the additional workload while meeting
+freshness and availability targets. This must be demonstrated by
+load and resilience testing.
+
+The additional-worker scenario assumes one more worker with the
+same illustrative configuration and monthly rate as the first.
+It is a capacity-step example, not a confirmed requirement.
+
+The $1,250 comparison ceiling is the Session 11 target for
+25 shippers. The 26-shipper figures are shown to explain marginal
+capacity and allocation; they do not establish a new approved
+budget for 26 shippers.
+
+Neither scenario is a final platform forecast. Raw archive,
+monitoring and logging, networking, API hosting, security,
+backups, disaster recovery, queries, exports and notifications
+still need measured or quoted costs before budget compliance
+can be confirmed.
