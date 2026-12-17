@@ -10,6 +10,63 @@ From today's platform to the redesign, without losing data.
 | 2. Build and migrate data | Deploy tenant-aware processing and storage in parallel. Add automated onboarding and deletion workflows, per-tenant cost attribution and quotas. Implement Greenleaf sensor alerts and vessel-delay notifications. Add the required interfaces for other shipper capabilities as prioritized. Backfill historical data into the redesigned tables. | The existing Greenleaf service remains the source of customer-facing results. New pipelines run in parallel and are initially validated without replacing existing outputs. | Compare old and new event counts by tenant, lane, event type and time period. Reconcile shipment totals and reliability metrics. Test isolation, freshness, sensor alert latency, notification routing, retention and deletion. Load-test approximately four times today's event volume and test uneven tenant traffic. | Stop the new pipeline and return reads and notifications to the old path. Retain the original raw data and processing configuration. Correct the migration and replay the affected data before trying again. |
 | 3. Gradual onboarding and cutover | Move Greenleaf first after acceptance, then onboard additional shippers in controlled batches. Enable tenant-specific configurations, API access and scheduled exports as each customer passes testing. Retire obsolete components only after all dependent workloads have moved. | During each cutover, the old path remains available for rollback. Unmigrated shippers continue using their existing approved path. Avoid sending duplicate customer notifications during parallel operation. | Each tenant passes access-isolation and functional tests. Compare live freshness, on-time metrics, notification delivery, API latency, availability and actual cost. Confirm the platform-wide average is no more than $50 per shipper per month across 25 shippers. | Route the affected tenant back to the old path, disable the new tenant configuration and investigate. Keep the old environment until the rollback window has passed and customer acceptance is recorded. |
 
+## Routine onboarding: shipper 25
+
+Shipper 25 should use the same automated onboarding workflow as
+every other tenant. It must not require manual production changes.
+
+### Onboarding procedure
+
+1. Confirm the customer contract, shipper identifier, retention
+   requirements, data sources, contacts and service requirements.
+2. Create a tenant configuration file containing the tenant ID,
+   approved source mappings, required data products, retention
+   policy and quota settings. Store secrets separately in an
+   approved secret manager.
+3. Submit the configuration through a pull request. Review it
+   and run automated validation.
+4. Run the infrastructure and application pipeline to provision
+   tenant-specific access, ingestion, storage policies, API
+   permissions, monitoring and cost attribution.
+5. Test with sample data. Verify that SHP25 can access its own
+   records but cannot access another tenant's data.
+6. Validate ingestion, shipment status, carrier reliability,
+   retention, quotas, alerts and monitoring.
+7. Obtain acceptance, enable the tenant through the approved
+   deployment pipeline and record the evidence.
+
+### Illustrative commands
+
+These commands describe the proposed workflow. They are examples,
+not scripts or GitHub workflows already implemented in this repo.
+
+    ./scripts/validate-tenant.sh tenants/SHP25.yaml
+    terraform plan -var-file=tenants/SHP25.tfvars
+    gh workflow run tenant-onboarding.yml -f tenant_id=SHP25
+
+The Terraform plan must be reviewed through a pull request.
+Production changes must be applied by the approved CI/CD pipeline,
+not by a manual production apply from Cloud Shell.
+
+### Expected duration
+
+Planning target: complete routine onboarding within one working
+day after the contract, credentials, source mappings and customer
+requirements are ready.
+
+This is a proposed target, not a measured result. Complex source
+integrations, data backfills, security reviews or customer-specific
+testing may take longer. Record actual elapsed time and blockers.
+
+### Acceptance criteria
+
+- Tenant identity and permissions are configured and tested.
+- Cross-tenant access tests pass.
+- Ingestion and required APIs return the expected tenant data.
+- Retention, quotas, monitoring and cost attribution are active.
+- Customer acceptance and deployment evidence are recorded.
+- Rollback can disable the new tenant without affecting others.
+
 ## The data
 
 - **What moves, and how:** Preserve the existing raw archive as the migration source. Rebuild historical analytical tables from tenant-tagged Cloud Storage files where possible. Replay retained Kafka or Pub/Sub events where appropriate and available. Use controlled backfills with recorded time ranges and tenant identifiers. Do not assume that every course exercise pipeline is a production source.
