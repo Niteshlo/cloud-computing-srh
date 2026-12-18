@@ -26,27 +26,27 @@ Kubernetes Engine and Networking usage were fully offset by savings.
 
 ## Always-on cost scenario: Kafka/GKE course implementation
 
-Estimated cost for a 30-day month (730 hours) in `europe-west3`, if the Kafka/GKE course implementation and Dataflow streaming worker run continuously.
+Estimated cost for an average month (730 hours) in `europe-west3`, if the Kafka/GKE course implementation and Dataflow streaming worker run continuously.
 
 This is an infrastructure scenario, not a final forecast for a redesigned Pub/Sub-based production architecture.
 
 | Part of your platform | What runs | Per month |
 |---|---|---:|
-| GKE compute | One `e2-standard-4` node for 730 hours | $116.14 |
-| Persistent disks | 30 GB GKE boot disk + 30 GB Kafka disks (`pd-balanced`) | $6.54 |
-| Dataflow streaming | One `e2-standard-2` worker, 730 hours, default 400 GB disk | $126.47 |
-| **Baseline subtotal** | | **$249.15** |
+| GKE compute | One `e2-standard-4` node for 730 hours | $126.05 |
+| Persistent disks | 30 GiB GKE boot disk + 3 x 10 GiB Kafka disks (`pd-balanced`) | $7.20 |
+| Dataflow streaming | One `e2-standard-2` worker, 730 hours, default 400 GB disk | $137.28 |
+| **Baseline subtotal** | | **$270.53** |
 
 Assumptions:
-- GKE is a zonal cluster. The estimate assumes its cluster management fee is covered by the applicable GKE free-tier credit; node compute and disks are still charged.
+- GKE is a zonal cluster. The estimate assumes the $74.40 monthly GKE free-tier credit is available in full to cover the estimated $73.00 monthly cluster management fee (730 hours x $0.10). The credit is shared across the Cloud Billing account; if it is used by other clusters, additional management charges may apply. Node compute and disks are still charged.
 - Dataflow uses one worker because the launcher sets both minimum and maximum workers to 1. It does not configure Streaming Engine or a smaller disk.
 - The baseline prices are illustrative planning assumptions in USD, not a current pricing quote.
-- For comparison with the separate EUR-denominated GCP billing control (not the customer's USD target), the baseline is converted using the ECB reference rate on 15 December 2026: €1 = $1.0733. This gives approximately **€232.13 per month**.
+- For comparison with the separate EUR-denominated GCP billing control (not the customer's USD target), the baseline is converted using the ECB reference rate on 15 December 2026: €1 = $1.0733. This gives approximately **€252.05 per month**.
 - This is a baseline, not a complete invoice forecast. Pub/Sub, BigQuery, Cloud Storage, networking, logging and monitoring can add usage-based charges. App Engine costs depend on traffic and scaling.
 
 ## Against the budget
 
-- Baseline estimate: **$249.15 per month**, or **$149.15 over** Greenleaf's **$100 monthly budget**. Variable service charges are additional. The EUR conversion is included only to help compare the estimate with the GCP billing budget.
+- Baseline estimate: **$270.53 per month**, or **$170.53 over** Greenleaf's **$100 monthly budget**. Variable service charges are additional. The EUR conversion is included only to help compare the estimate with the GCP billing budget.
 - Dataflow is the largest estimated component because the streaming worker is assumed to run continuously, with its compute resources and default persistent disk.
 - First cost-saving option: review whether Dataflow must run continuously or whether a lower-cost processing design can still meet Greenleaf's 60-second freshness target. Reducing or stopping the worker would reduce cost but could delay shipment updates.
 - A single GKE node is a cost-conscious baseline, not a highly available production design. Reducing its size or removing Kafka storage could affect capacity or event durability.
@@ -114,11 +114,14 @@ The 26th-shipper amount remains to be measured before approval.
 The following figures are planning assumptions, not measured production
 traffic or a final pricing quote.
 
-- Historical replay baseline: approximately 12,570 events per day.
-- Growth assumption: four times the historical baseline across the
-  redesigned platform.
-- Planned workload: approximately 50,280 events per day.
-- Average event size: 1 KB, assumed for cost modelling.
+- Historical project replay baseline: approximately 12,570 events
+  per day. This is the coursework baseline, not a measured total
+  across 25 shippers.
+- Growth assumption: four times the historical project baseline
+  for initial redesigned-platform capacity planning.
+- Planned baseline workload: approximately 50,280 events per day.
+  This is a planning scenario, not a validated 25-shipper forecast.
+- Average event size: 1 KB (1,000 bytes, decimal), assumed for cost modelling.
 - Planning month: 30 days.
 - Estimated monthly events: approximately 1.508 million.
 - Estimated published event data: approximately 1.508 GB per month.
@@ -135,8 +138,10 @@ a guaranteed account charge.
 Planning assumption: one continuously running Dataflow streaming job
 for 730 hours per month in europe-west3.
 
-For a transparent baseline, use one default streaming worker without
-Streaming Engine:
+For a separate 25-shipper capacity-planning scenario, use one default
+streaming worker resource profile without Streaming Engine. This is a
+larger planning scenario, not the `e2-standard-2` worker configured by
+the Session 07 launcher:
 
 | Resource | Assumption | Monthly estimate |
 |---|---|---:|
@@ -296,9 +301,11 @@ absorb it before assigning a final figure.
 
 ### 26th shipper — illustrative workload scenario
 
-For an initial marginal-cost scenario, assume the 25 existing
-shippers contribute equally to the projected platform workload.
-This is a planning assumption; actual tenant traffic will differ.
+For an average-tenant illustration, divide the projected baseline
+platform workload equally across 25 shippers to estimate the
+additional workload of one hypothetical 26th shipper. This is
+not a forecast for Greenleaf or any other named customer. Actual
+tenant traffic and customer-specific workloads will differ.
 
 | Measure | Existing 25 shippers | Average additional shipper |
 |---|---:|---:|
@@ -338,7 +345,7 @@ services and tenant-specific costs remain unmeasured.
 | Greenleaf sensor storage illustration | $1.13 | $1.13 | $1.13 |
 | Quantified partial platform total | $257.33 | $257.33 | $513.53 |
 | Partial average per shipper | $10.29 | $9.90 | $19.75 |
-| Remaining headroom against the applicable comparison ceiling of $1,250 | $992.67 | $992.67 | $736.47 |
+| Remaining amount below the 25-shipper reference ceiling (not a 26-shipper budget) | $992.67 | $992.67 | $736.47 |
 
 The 26-shipper averages are allocation illustrations: they divide
 the quantified platform subtotal by 26. The Greenleaf sensor

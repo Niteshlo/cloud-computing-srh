@@ -10,6 +10,29 @@ From today's platform to the redesign, without losing data.
 | 2. Build and migrate data | Deploy tenant-aware processing and storage in parallel. Add automated onboarding and deletion workflows, per-tenant cost attribution and quotas. Implement Greenleaf sensor alerts and vessel-delay notifications. Add the required interfaces for other shipper capabilities as prioritized. Backfill historical data into the redesigned tables. | The existing Greenleaf service remains the source of customer-facing results. New pipelines run in parallel and are initially validated without replacing existing outputs. | Compare old and new event counts by tenant, lane, event type and time period. Reconcile shipment totals and reliability metrics. Test isolation, freshness, sensor alert latency, notification routing, retention and deletion. Load-test approximately four times today's event volume and test uneven tenant traffic. | Stop the new pipeline and return reads and notifications to the old path. Retain the original raw data and processing configuration. Correct the migration and replay the affected data before trying again. |
 | 3. Gradual onboarding and cutover | Move Greenleaf first after acceptance, then onboard additional shippers in controlled batches. Enable tenant-specific configurations, API access and scheduled exports as each customer passes testing. Retire obsolete components only after all dependent workloads have moved. | During each cutover, the old path remains available for rollback. Unmigrated shippers continue using their existing approved path. Avoid sending duplicate customer notifications during parallel operation. | Each tenant passes access-isolation and functional tests. Compare live freshness, on-time metrics, notification delivery, API latency, availability and actual cost. Confirm the platform-wide average is no more than $50 per shipper per month across 25 shippers. | Route the affected tenant back to the old path, disable the new tenant configuration and investigate. Keep the old environment until the rollback window has passed and customer acceptance is recorded. |
 
+## Greenleaf migration: primary project path
+
+Greenleaf Foods (SHP04) is the first migration and acceptance
+reference because it is the customer implemented in this project.
+The existing ocean Kafka, Dataflow and BigQuery path, together
+with the air-event pipeline and reliability analysis, provides
+the baseline for comparison.
+
+Before cutover, validate Greenleaf event and shipment counts,
+event-time ranges, shipment status, carrier reliability results
+and end-to-end freshness. Test the redesigned path against the
+customer-specific requirements: refrigerated-container readings
+every minute, delivery of an out-of-safe-range alert to the
+warehouse within 60 seconds, one-year sensor-data retention, and
+a notification to the destination warehouse within five minutes
+when a vessel is expected to arrive more than 12 hours late.
+
+Keep the existing Greenleaf path available until these checks,
+tenant-isolation tests, recovery tests and customer acceptance
+pass. Other shippers are future onboarding scenarios; their
+integrations must not be represented as completed migrations in
+this project.
+
 ## Routine onboarding: shipper 25
 
 Shipper 25 should use the same automated onboarding workflow as
@@ -75,13 +98,13 @@ testing may take longer. Record actual elapsed time and blockers.
 
 - **How you avoid duplicate processing:** Use stable event IDs and idempotent writes. Record backfill checkpoints and replay ranges. During parallel operation, prevent duplicate notifications and customer exports by using controlled routing and delivery identifiers.
 
-- **What you delete, and when:** Do not delete the original data during migration. After a tenant leaves and requests deletion, start a tracked deletion workflow and complete it within 30 days. Identify that tenant's raw files, BigQuery records, derived tables, exports, replicas, caches and eligible backups. Delete or expire each copy, including relevant encryption keys where applicable. Record completion evidence. Ensure data belonging to other tenants is not deleted. Define backup expiry and legal-retention exceptions before promising deletion completion.
+- **What you delete, and when:** Do not delete original data during migration. After a valid tenant deletion request, start a tracked workflow and complete deletion from active storage, BigQuery tables, derived data, exports, replicas and caches within 30 days. Maintain an inventory of copies and record deletion evidence. Backups must have a documented maximum retention period and scheduled expiry; where individual deletion from an immutable backup is not possible, isolate the backup from normal use, prevent restoration of deleted tenant data into production, and expire the backup within the documented 30-day deadline. If a legal or contractual retention obligation prevents deletion, document the specific data, reason, access restrictions and approved retention deadline, and explain the exception rather than claiming deletion is complete. Verify that other tenants' data remains intact.
 
 - **How retention works:** Apply tenant-specific retention policies. Greenleaf sensor readings must remain available for one year. Other customer retention requirements must be configured separately. Helix Pharma's seven-year audit and lineage requirement must not be shortened by a general lifecycle policy.
 
 ## Cost while you migrate
 
-Running old and new systems side by side temporarily increases costs. The existing illustrative always-on Kafka/GKE and Dataflow scenario is approximately $249.15 per month before variable charges; it is not a measured cost for the redesigned platform. The historical bill and this illustrative scenario must not be treated as interchangeable.
+Running old and new systems side by side temporarily increases costs. The existing illustrative always-on Kafka/GKE and Dataflow scenario is approximately $270.53 per month (approximately €252.05) before variable charges; it is not a measured cost for the redesigned platform. The historical bill and this illustrative scenario must not be treated as interchangeable.
 
 Use measured billing data to calculate the migration cost:
 

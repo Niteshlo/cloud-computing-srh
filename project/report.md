@@ -70,9 +70,9 @@ The platform can help Greenleaf identify delays earlier and analyse carrier perf
 
 The monthly platform budget is $100. The billing report for 16 November to 15 December 2026 showed €69.67 in gross usage, €47.80 in savings and a net subtotal of €21.87 before additional credits. This is historical workshop spend, not a forecast of the cost of continuously operating the production platform.
 
-The always-on Kafka/GKE course-infrastructure scenario is estimated at $249.15 per month (approximately €232.13 using the exchange-rate assumption documented in `docs/cost-estimate.md`). This is $149.15 above Greenleaf's $100 monthly budget, before additional variable costs. It assumes a continuously running GKE node, persistent disks and a continuously running Dataflow worker. It is an illustrative planning scenario, not a current pricing quote or a forecast for the redesigned architecture.
+The always-on Kafka/GKE course-infrastructure scenario is estimated at $270.53 per month (approximately €252.05 using the exchange-rate assumption documented in `docs/cost-estimate.md`). This is $170.53 above Greenleaf's $100 monthly budget, before additional variable costs. It assumes a continuously running GKE node, persistent disks and a continuously running Dataflow worker. It is an illustrative planning scenario, not a current pricing quote or a forecast for the redesigned architecture.
 
-The course infrastructure therefore exceeds Greenleaf's $100 monthly budget by approximately $149.15 if left running continuously. The separate €100 GCP billing budget is a cloud-account monitoring control, not the shipper's target. GKE worker nodes, Dataflow jobs and Dataproc clusters were stopped or scaled to zero after testing. A production design must validate its actual costs under realistic traffic and retain budget alerts before deployment.
+The course infrastructure therefore exceeds Greenleaf's $100 monthly budget by approximately $170.53 if left running continuously. The separate €100 GCP billing budget is a cloud-account monitoring control, not the shipper's target. GKE worker nodes, Dataflow jobs and Dataproc clusters were stopped or scaled to zero after testing. A production design must validate its actual costs under realistic traffic and retain budget alerts before deployment.
 
 ## 5. The redesign
 
@@ -177,3 +177,28 @@ The authenticated API should derive tenant identity from credentials,
 not a customer-supplied tenant ID. Apply per-tenant quotas, rate
 limits and workload controls so that one shipper's usage does not
 degrade service for others.
+
+### Extending the Greenleaf platform to other shippers
+
+Greenleaf Foods (SHP04) remains the primary implementation and
+the reference customer for this project. The proposed multi-tenant
+architecture should make it possible to onboard other shippers
+without changing Greenleaf's pipeline or weakening its
+temperature-alert requirements.
+
+Other customers introduce additional configuration needs:
+Alpine Outdoor (SHP01) requires rail SFTP ingestion and a lower
+cost target; Nordic Home (SHP02) needs daily arrival predictions
+and reproducible scorecards; Brightwave (SHP03) needs temporary
+air-traffic scaling and restricted pre-launch access; Vertex
+(SHP05) needs at-risk shipment reporting and nightly ERP exports;
+Coastline (SHP06) needs hourly dashboards and long-term cold
+storage; and Helix Pharma (SHP07) needs seven-year audit retention
+and a formal delay-acknowledgement process.
+
+These are future platform capabilities, not additional customer
+implementations completed in this project. They should be
+introduced through tenant-specific configuration, acceptance
+tests and cost validation. Greenleaf's existing data, reliability
+analysis and safety-critical service requirements remain the
+baseline for validating the redesign.
