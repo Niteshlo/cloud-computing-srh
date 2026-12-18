@@ -45,6 +45,18 @@ def test_parse_drops_an_unknown_event_type():
     assert parse_event(json.dumps(dict(GOOD, event_type="TELEPORTED"))) is None
 
 
+def test_parse_drops_an_invalid_timestamp():
+    assert parse_event(json.dumps(dict(GOOD, event_time="not-a-timestamp"))) is None
+
+
+def test_parse_drops_a_timestamp_without_timezone():
+    assert parse_event(json.dumps(dict(GOOD, event_time="2026-12-02T15:00:00"))) is None
+
+
+def test_parse_drops_a_non_string_timestamp():
+    assert parse_event(json.dumps(dict(GOOD, event_time=12345))) is None
+
+
 def test_the_sample_file_has_three_bad_lines():
     lines = (Path(__file__).parent.parent / "sample-events.jsonl").read_text().splitlines()
     assert sum(parse_event(line) is None for line in lines) == 3

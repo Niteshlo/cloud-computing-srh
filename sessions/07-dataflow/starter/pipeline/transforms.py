@@ -37,9 +37,14 @@ def parse_event(raw):
         if event["event_type"] not in KNOWN_EVENT_TYPES:
             return None
 
+        # Event timestamps must be valid and include a timezone.
+        timestamp = datetime.fromisoformat(event["event_time"])
+        if timestamp.tzinfo is None or timestamp.utcoffset() is None:
+            return None
+
         return event
 
-    except (json.JSONDecodeError, TypeError, UnicodeError):
+    except (json.JSONDecodeError, TypeError, UnicodeError, ValueError, OverflowError):
         return None
 def event_timestamp(event):
     """Return the event's timestamp as Unix seconds."""

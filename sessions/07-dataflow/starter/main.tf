@@ -160,14 +160,17 @@ resource "google_bigquery_table" "live_status" {
   dataset_id          = var.dataset_id
   table_id            = "live_status"
   deletion_protection = false
-  description         = "The latest event for every shipment"
+  description         = "The latest event for each shipper's shipment"
 
   view {
     use_legacy_sql = false
     query          = <<-SQL
       SELECT * EXCEPT (rn)
       FROM (
-        SELECT *, ROW_NUMBER() OVER (PARTITION BY shipment_id ORDER BY event_time DESC) AS rn
+        SELECT *, ROW_NUMBER() OVER (
+          PARTITION BY shipper_id, shipment_id
+          ORDER BY event_time DESC
+        ) AS rn
         FROM `${var.project_id}.${var.dataset_id}.live_events`
       )
       WHERE rn = 1
